@@ -85,11 +85,12 @@ export default function QuotationPreview({
               .single();
           }
 
+          // 🚨 THE FIX: Removed the .order() command entirely to preserve your typed order!
           const { data: qi } = await supabase
             .from("quotation_items")
             .select("*")
-            .eq("quotation_id", id)
-            .order("id", { ascending: true });
+            .eq("quotation_id", id);
+
           setItems(qi || []);
         }
       } catch (err) {
@@ -155,19 +156,19 @@ export default function QuotationPreview({
 
           clonedDoc.body.style.margin = "0";
           clonedDoc.body.style.padding = "0";
-          
+
           const clonedPages = clonedDoc.querySelectorAll(".a4-page");
-          
+
           clonedPages.forEach((p, index) => {
             p.style.display = "block";
             p.style.position = "relative";
             p.style.width = "210mm";
-            p.style.height = "296mm"; 
+            p.style.height = "296mm";
             p.style.maxHeight = "296mm";
             p.style.boxSizing = "border-box";
             p.style.overflow = "hidden";
             p.style.margin = "0";
-            p.style.padding = "10mm 12mm"; 
+            p.style.padding = "10mm 12mm";
             p.style.borderTop = "5px solid #b49448";
 
             // Tell CSS to page break normally
@@ -193,12 +194,14 @@ export default function QuotationPreview({
             el.style.margin = "0";
           });
 
-          clonedDoc.querySelectorAll(".data-table th, .data-table td").forEach((cell) => {
-            cell.style.padding = "5px 6px";
-            cell.style.fontSize = "10px";
-          });
+          clonedDoc
+            .querySelectorAll(".data-table th, .data-table td")
+            .forEach((cell) => {
+              cell.style.padding = "5px 6px";
+              cell.style.fontSize = "10px";
+            });
           clonedDoc.querySelectorAll(".desc-cell").forEach((cell) => {
-            cell.style.fontSize = "9.5px"; 
+            cell.style.fontSize = "9.5px";
           });
           clonedDoc.querySelectorAll(".q-lbl, .q-val").forEach((cell) => {
             cell.style.padding = "5px 8px";
@@ -208,7 +211,9 @@ export default function QuotationPreview({
             th.style.backgroundColor = "#0f1a2e";
             th.style.color = "#e8d99a";
           });
-          clonedDoc.querySelectorAll(".data-table tbody tr").forEach((tr, i) => {
+          clonedDoc
+            .querySelectorAll(".data-table tbody tr")
+            .forEach((tr, i) => {
               tr.style.backgroundColor = i % 2 === 0 ? "#fffef9" : "#faf8f2";
             });
           clonedDoc.querySelectorAll(".t-row.total").forEach((row) => {
@@ -228,7 +233,7 @@ export default function QuotationPreview({
         },
       },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ['css'] }
+      pagebreak: { mode: ["css"] },
     };
 
     // 🚨 THE MAGIC FIX: This dynamically intercepts the generated PDF
@@ -237,7 +242,7 @@ export default function QuotationPreview({
       .set(options)
       .from(element)
       .toPdf()
-      .get('pdf')
+      .get("pdf")
       .then((pdf) => {
         const totalPages = pdf.internal.getNumberOfPages();
         // If the library spawned an extra blank page, delete it!
@@ -362,7 +367,11 @@ export default function QuotationPreview({
                         <span className="q-lbl">Quotation No:</span>
                         <span
                           className="q-val bold"
-                          style={{ display: "flex", alignItems: "center", wordBreak: "break-all" }}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            wordBreak: "break-all",
+                          }}
                         >
                           {quotation.quotation_number}
                           {quotation.revision_no > 0 && (
