@@ -22,6 +22,7 @@ export default function QuotationPreview({
   const [company, setCompany] = useState(null);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [signatory, setSignatory] = useState(null);
 
   useEffect(() => {
     async function loadData() {
@@ -54,11 +55,13 @@ export default function QuotationPreview({
           setCompany(c);
 
           if (draftData.quotation.authorised_signatory_id) {
-            await supabase
+            const { data: employee } = await supabase
               .from("employees")
-              .select("*")
+              .select("full_name")
               .eq("id", draftData.quotation.authorised_signatory_id)
-              .single();
+              .maybeSingle();
+
+            setSignatory(employee);
           }
         } else if (id) {
           const { data: q, error: qErr } = await supabase
@@ -78,11 +81,13 @@ export default function QuotationPreview({
           setCompany(c);
 
           if (q.authorised_signatory_id) {
-            await supabase
+            const { data: employee } = await supabase
               .from("employees")
-              .select("*")
+              .select("full_name")
               .eq("id", q.authorised_signatory_id)
-              .single();
+              .maybeSingle();
+
+            setSignatory(employee);
           }
 
           // 🚨 THE FIX: Removed the .order() command entirely to preserve your typed order!
@@ -512,7 +517,9 @@ export default function QuotationPreview({
                         For {settings.company_name}
                       </div>
                       <div className="sig-gap"></div>
-                      <div className="auth-name">Authorised Signatory</div>
+                      <div className="auth-name">
+                        {signatory?.full_name || "Authorised Signatory"}
+                      </div>
                     </div>
                   </div>
 
