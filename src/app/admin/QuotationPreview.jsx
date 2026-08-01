@@ -4,8 +4,8 @@ import { supabase } from "../../lib/supabaseClient";
 import html2pdf from "html2pdf.js";
 import "./QuotationPreview.css";
 
-// 🚨 12 items fits perfectly on A4!
-const ITEMS_PER_PAGE = 12;
+// ✅ THE FIX 1: Reduced to 9 items to allow room for multiline text
+const ITEMS_PER_PAGE = 9;
 
 export default function QuotationPreview({
   draftData,
@@ -90,7 +90,6 @@ export default function QuotationPreview({
             setSignatory(employee);
           }
 
-          // 🚨 THE FIX: Removed the .order() command entirely to preserve your typed order!
           const { data: qi } = await supabase
             .from("quotation_items")
             .select("*")
@@ -176,7 +175,6 @@ export default function QuotationPreview({
             p.style.padding = "10mm 12mm";
             p.style.borderTop = "5px solid #b49448";
 
-            // Tell CSS to page break normally
             if (index < clonedPages.length - 1) {
               p.style.pageBreakAfter = "always";
             } else {
@@ -199,12 +197,21 @@ export default function QuotationPreview({
             el.style.margin = "0";
           });
 
+          // ✅ THE FIX 2: Lock table and column widths to prevent shrinking
+          clonedDoc.querySelectorAll(".data-table").forEach((table) => {
+            table.style.width = "100%";
+            table.style.tableLayout = "fixed";
+            table.style.wordWrap = "break-word";
+          });
+
           clonedDoc
             .querySelectorAll(".data-table th, .data-table td")
             .forEach((cell) => {
               cell.style.padding = "5px 6px";
               cell.style.fontSize = "10px";
+              cell.style.wordBreak = "break-word";
             });
+
           clonedDoc.querySelectorAll(".desc-cell").forEach((cell) => {
             cell.style.fontSize = "9.5px";
           });
@@ -241,8 +248,6 @@ export default function QuotationPreview({
       pagebreak: { mode: ["css"] },
     };
 
-    // 🚨 THE MAGIC FIX: This dynamically intercepts the generated PDF
-    // and deletes any extra blank pages before downloading it to your computer!
     html2pdf()
       .set(options)
       .from(element)
@@ -250,7 +255,6 @@ export default function QuotationPreview({
       .get("pdf")
       .then((pdf) => {
         const totalPages = pdf.internal.getNumberOfPages();
-        // If the library spawned an extra blank page, delete it!
         if (totalPages > expectedPageCount) {
           for (let i = totalPages; i > expectedPageCount; i--) {
             pdf.deletePage(i);
@@ -551,11 +555,7 @@ export default function QuotationPreview({
                         alt="Brand5"
                         onError={(e) => (e.target.style.display = "none")}
                       />
-                      <img
-                        src="/logos/brand1.png"
-                        alt="Brand6"
-                        onError={(e) => (e.target.style.display = "none")}
-                      />
+                    
                     </div>
                   </div>
                 </div>
