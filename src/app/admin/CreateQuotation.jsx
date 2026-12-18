@@ -331,18 +331,26 @@ export default function CreateQuotation() {
     if (isSavingRef.current) return;
     isSavingRef.current = true;
 
-    setPreviewDraftData(null);
     setSaving(true);
 
     try {
+      let itemCatalogWarning = null;
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
-      const { data: comp } = await supabase
+      if (userError) throw userError;
+      if (!user) {
+        navigate("/admin/login");
+        throw new Error("Your session has expired. Please log in again.");
+      }
+
+      const { data: comp, error: companyError } = await supabase
         .from("companies")
         .select("gst_type")
         .eq("id", companyId)
         .single();
+      if (companyError) throw companyError;
 
       let cgst = 0,
         sgst = 0,
@@ -369,8 +377,15 @@ export default function CreateQuotation() {
             item_code: row.item_code || null,
           });
       });
-      if (newItemsToSave.length > 0)
-        await supabase.from("items").insert(newItemsToSave);
+      if (newItemsToSave.length > 0) {
+        const { error: itemsError } = await supabase
+          .from("items")
+          .insert(newItemsToSave);
+        if (itemsError) {
+          itemCatalogWarning = itemsError.message;
+          console.error("Could not add quotation items to the item catalog:", itemsError);
+        }
+      }
 
       const creatorToSave = isEditMode ? originalCreatorId || user.id : user.id;
 
@@ -396,15 +411,17 @@ export default function CreateQuotation() {
       let finalId = null;
 
       if (isReviseMode) {
-        const { data: oldQuote } = await supabase
+        const { data: oldQuote, error: oldQuoteError } = await supabase
           .from("quotations")
           .select("revision_no, parent_quotation_id, id, created_by")
           .eq("id", id)
           .single();
-        await supabase
+        if (oldQuoteError) throw oldQuoteError;
+        const { error: markOldQuoteError } = await supabase
           .from("quotations")
           .update({ is_latest: false })
           .eq("id", id);
+        if (markOldQuoteError) throw markOldQuoteError;
         const { data: newQuote, error } = await supabase
           .from("quotations")
           .insert([
@@ -480,6 +497,8 @@ export default function CreateQuotation() {
           throw new Error(
             "Failed to secure a unique Quote number. Please refresh.",
           );
+        if (!createdRecord)
+          throw new Error("Quotation was not created. Please try again.");
         finalId = createdRecord.id;
       }
 
@@ -503,8 +522,18 @@ export default function CreateQuotation() {
           throw new Error("Failed to save items: " + insertError.message);
       }
       navigate(`/admin/quotations/${finalId}`);
+      if (itemCatalogWarning) {
+        alert(
+          "Quotation saved, but some items could not be added to the item catalog: " +
+            itemCatalogWarning,
+        );
+      }
     } catch (err) {
-      alert("Error saving: " + err.message);
+      console.error("Error saving quotation:", err);
+      alert(
+        "Error saving: " +
+          (err instanceof Error ? err.message : String(err)),
+      );
     } finally {
       setSaving(false);
       isSavingRef.current = false;
@@ -916,6 +945,7 @@ export default function CreateQuotation() {
             draftData={previewDraftData}
             onCancelPreview={() => setPreviewDraftData(null)}
             onConfirmSave={executeRealSave}
+            saving={saving}
           />
         </div>
       )}

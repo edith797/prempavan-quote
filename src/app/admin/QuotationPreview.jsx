@@ -11,6 +11,7 @@ export default function QuotationPreview({
   draftData,
   onConfirmSave,
   onCancelPreview,
+  saving = false,
 }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -303,9 +304,10 @@ export default function QuotationPreview({
             <button
               className="btn"
               onClick={onConfirmSave}
+              disabled={saving}
               style={{ backgroundColor: "#10B981" }}
             >
-              ✓ Confirm & Save
+              {saving ? "Saving..." : "✓ Confirm & Save"}
             </button>
           </>
         ) : (
