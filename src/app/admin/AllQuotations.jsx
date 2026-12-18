@@ -88,23 +88,41 @@ export default function AllQuotations() {
   async function handleDelete(e, id) {
     e.stopPropagation();
     if (!window.confirm("Delete this quotation?")) return;
-    const { error } = await supabase.from("quotations").delete().eq("id", id);
-    if (!error) setQuotes(quotes.filter((q) => q.id !== id));
+    try {
+      const { error } = await supabase
+        .from("quotations")
+        .delete()
+        .eq("id", id)
+        .select("id")
+        .single();
+      if (error) throw error;
+      setQuotes((current) => current.filter((q) => q.id !== id));
+    } catch (error) {
+      console.error("Error deleting quotation:", error);
+      alert("Could not delete quotation: " + error.message);
+    }
   }
 
   async function handleStatusChange(e, id, newStatus) {
     e.stopPropagation();
     setUpdating(id);
-    const { error } = await supabase
-      .from("quotations")
-      .update({ status: newStatus })
-      .eq("id", id);
-    if (!error) {
-      setQuotes(
-        quotes.map((q) => (q.id === id ? { ...q, status: newStatus } : q)),
+    try {
+      const { error } = await supabase
+        .from("quotations")
+        .update({ status: newStatus })
+        .eq("id", id)
+        .select("id")
+        .single();
+      if (error) throw error;
+      setQuotes((current) =>
+        current.map((q) => (q.id === id ? { ...q, status: newStatus } : q)),
       );
+    } catch (error) {
+      console.error("Error updating quotation status:", error);
+      alert("Could not update quotation status: " + error.message);
+    } finally {
+      setUpdating(null);
     }
-    setUpdating(null);
   }
 
   const uniqueCompanies = useMemo(() => {

@@ -66,39 +66,34 @@ export default function CompanyMaster() {
     e.preventDefault();
     setSaving(true);
 
-    let submitError = null;
-
-    if (activeTab === "quotation") {
-      // 🟢 Save to Quotation Companies DB
-      const { error } = await supabase.from("companies").insert([
-        {
-          company_name: companyName,
-          address: address,
-          gst_type: gstType,
-        },
-      ]);
-      submitError = error;
-    } else {
-      // 🔵 Save to Purchase Order Vendors DB
-      const { error } = await supabase.from("pocompany").insert([
-        {
-          name: companyName, // pocompany uses 'name'
-          address: address,
-        },
-      ]);
-      submitError = error;
-    }
-
-    if (!submitError) {
+    try {
+      const { error } =
+        activeTab === "quotation"
+          ? await supabase.from("companies").insert([
+              {
+                company_name: companyName,
+                address,
+                gst_type: gstType,
+              },
+            ])
+          : await supabase.from("pocompany").insert([
+              {
+                name: companyName,
+                address,
+              },
+            ]);
+      if (error) throw error;
       setCompanyName("");
       setAddress("");
       setGstType("INTRA");
-      fetchAllData(); // Refresh the lists
+      await fetchAllData();
       setIsModalOpen(false);
-    } else {
-      alert("Error adding company: " + submitError.message);
+    } catch (error) {
+      console.error("Error adding company or vendor:", error);
+      alert("Error adding company: " + error.message);
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   // Common Styles for the Toggle Bar

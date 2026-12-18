@@ -1,5 +1,57 @@
 // src/components/quotationUtils.js
 
+export async function saveQuotationItems(supabase, quotationId, items) {
+  const { data: existingItems, error: existingItemsError } = await supabase
+    .from("quotation_items")
+    .select("id")
+    .eq("quotation_id", quotationId);
+  if (existingItemsError) throw existingItemsError;
+
+  const itemRows = items
+    .filter((item) => item.description.trim() !== "")
+    .map((item) => ({
+      ...(item.id !== undefined ? { id: item.id } : {}),
+      quotation_id: quotationId,
+      item_code: item.item_code || null,
+      description: item.description,
+      quantity: item.quantity,
+      rate: item.rate,
+      discount: item.discount,
+      amount: item.amount,
+    }));
+
+  if (itemRows.length > 0) {
+    const { data: savedItems, error } = await supabase
+      .from("quotation_items")
+      .upsert(itemRows, { onConflict: "id" })
+      .select("id");
+    if (error) throw error;
+    if (savedItems?.length !== itemRows.length) {
+      throw new Error("Not all quotation items were saved.");
+    }
+  }
+
+  const retainedIds = new Set(
+    itemRows.filter((item) => item.id !== undefined).map((item) => item.id),
+  );
+  const removedIds = (existingItems || [])
+    .map((item) => item.id)
+    .filter((itemId) => !retainedIds.has(itemId));
+
+  if (removedIds.length > 0) {
+    const { data: deletedItems, error } = await supabase
+      .from("quotation_items")
+      .delete()
+      .eq("quotation_id", quotationId)
+      .in("id", removedIds)
+      .select("id");
+    if (error) throw error;
+    if (deletedItems?.length !== removedIds.length) {
+      throw new Error("Not all removed quotation items could be deleted.");
+    }
+  }
+}
+
 export async function getNextQuotationNumber(supabase) {
   const today = new Date();
   const month = today.getMonth(); // 0 = Jan, 3 = Apr, etc.

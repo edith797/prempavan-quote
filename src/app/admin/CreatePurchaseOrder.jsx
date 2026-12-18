@@ -47,6 +47,7 @@ export default function CreatePurchaseOrder() {
       delivery: "IMMEDIATE",
     },
   ]);
+  const existingItemIds = useRef(new Set());
 
   const safeNum = (val) =>
     val === "" || val === null || val === undefined ? 0 : Number(val);
@@ -88,6 +89,8 @@ export default function CreatePurchaseOrder() {
           supabase.from("system_settings").select("*").maybeSingle(),
           supabase.from("pocompany").select("*").order("name"),
         ]);
+        if (sr.error) throw sr.error;
+        if (vr.error) throw vr.error;
         if (!alive) return;
         setSettings(
           sr.data || {
@@ -98,10 +101,19 @@ export default function CreatePurchaseOrder() {
             gstin: "",
           },
         );
-        if (vr.data) setVendors(vr.data);
-        setInitialLoading(false);
+        setVendors(vr.data || []);
       } catch (e) {
         console.error(e);
+        alert("Could not load purchase order settings: " + e.message);
+        setSettings({
+          company_name: "PREMPAVAN ENGINEERS INDIA PVT LTD",
+          address: "Coimbatore",
+          phone: "",
+          email: "",
+          gstin: "",
+        });
+      } finally {
+        if (alive) setInitialLoading(false);
       }
     })();
     return () => {
@@ -112,6 +124,7 @@ export default function CreatePurchaseOrder() {
   useEffect(() => {
     let alive = true;
     if (!id) {
+      existingItemIds.current = new Set();
       (async () => {
         const n = await getNextPONumber(supabase);
         if (alive) setPoNumber(n);
@@ -122,25 +135,31 @@ export default function CreatePurchaseOrder() {
     }
     (async () => {
       setLoading(true);
-      const { data: po } = await supabase
-        .from("purchase_orders")
-        .select("*")
-        .eq("id", id)
-        .single();
-      if (po && alive) {
-        setPoNumber(po.po_number);
-        setPoDate(po.po_date);
-        setContactPerson(po.contact_person || "");
-        setSelectedVendorId(po.vendor_id || "");
-        setVendorDetails({ name: po.vendor_name, address: po.vendor_address });
-        setVendorSearch(po.vendor_name);
-        const { data: pi } = await supabase
+      try {
+        const { data: po, error: poError } = await supabase
+          .from("purchase_orders")
+          .select("*")
+          .eq("id", id)
+          .single();
+        if (poError) throw poError;
+        if (!po) throw new Error("Purchase order was not found.");
+
+        const { data: pi, error: itemsError } = await supabase
           .from("purchase_order_items")
           .select("*")
           .eq("po_id", id)
           .order("id");
-        if (pi)
-          setItems(
+        if (itemsError) throw itemsError;
+
+        if (alive) {
+          setPoNumber(po.po_number);
+          setPoDate(po.po_date);
+          setContactPerson(po.contact_person || "");
+          setSelectedVendorId(po.vendor_id || "");
+          setVendorDetails({ name: po.vendor_name, address: po.vendor_address });
+          setVendorSearch(po.vendor_name);
+          existingItemIds.current = new Set((pi || []).map((item) => item.id));
+          if (pi) setItems(
             pi.map((i) => ({
               id: i.id,
               drgNo: i.drg_no,
@@ -153,13 +172,19 @@ export default function CreatePurchaseOrder() {
               delivery: i.delivery_date,
             })),
           );
+        }
+      } catch (error) {
+        console.error("Could not load purchase order:", error);
+        alert("Could not load purchase order: " + error.message);
+        navigate("/admin/purchase-orders");
+      } finally {
+        if (alive) setLoading(false);
       }
-      if (alive) setLoading(false);
     })();
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, navigate]);
 
   const selectVendor = (v) => {
     setSelectedVendorId(v.id);
@@ -201,11 +226,15 @@ export default function CreatePurchaseOrder() {
   const handleSave = async () => {
     if (!selectedVendorId && !vendorDetails.name)
       return alert("Select a Vendor first.");
+    if (loading) return;
     setLoading(true);
     try {
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("Your session has expired. Please log in again.");
       const poPayload = {
         po_date: poDate,
         vendor_id: selectedVendorId || null,
@@ -214,22 +243,24 @@ export default function CreatePurchaseOrder() {
         contact_person: contactPerson,
         total_quantity: totalQty,
         total_amount: totalAmount,
-        created_by: user?.id,
       };
       let finalSavedId = id;
       if (id) {
-        await supabase
+        const { data, error } = await supabase
           .from("purchase_orders")
           .update({ ...poPayload, po_number: poNumber })
-          .eq("id", id);
-        await supabase.from("purchase_order_items").delete().eq("po_id", id);
+          .eq("id", id)
+          .select("id")
+          .single();
+        if (error) throw error;
+        finalSavedId = data.id;
       } else {
         let activePoNo = poNumber,
           dbInsertError = null;
         for (let i = 0; i < 10; i++) {
           const { data, error } = await supabase
             .from("purchase_orders")
-            .insert([{ ...poPayload, po_number: activePoNo }])
+            .insert([{ ...poPayload, created_by: user.id, po_number: activePoNo }])
             .select()
             .single();
           if (error) {
@@ -255,25 +286,61 @@ export default function CreatePurchaseOrder() {
             "Failed to generate a unique PO number. Please try again.",
           );
       }
-      await supabase.from("purchase_order_items").insert(
-        items.map((i) => ({
-          po_id: finalSavedId,
-          drg_no: i.drgNo,
-          description: i.description,
-          quotation_ref: i.quotationNo,
-          quantity: safeNum(i.qty),
-          price: safeNum(i.price),
-          discount_percent: safeNum(i.disPercent),
-          net_price: calculateNetPrice(i),
-          total_price: calculateRowTotal(i),
-          customer_ref: i.customer,
-          delivery_date: i.delivery,
-        })),
+      if (!finalSavedId) throw new Error("Purchase order was not saved.");
+
+      const { data: existingItems, error: existingItemsError } = await supabase
+        .from("purchase_order_items")
+        .select("id")
+        .eq("po_id", finalSavedId);
+      if (existingItemsError) throw existingItemsError;
+
+      const itemRows = items.map((i) => ({
+        ...(existingItemIds.current.has(i.id) ? { id: i.id } : {}),
+        po_id: finalSavedId,
+        drg_no: i.drgNo,
+        description: i.description,
+        quotation_ref: i.quotationNo,
+        quantity: safeNum(i.qty),
+        price: safeNum(i.price),
+        discount_percent: safeNum(i.disPercent),
+        net_price: calculateNetPrice(i),
+        total_price: calculateRowTotal(i),
+        customer_ref: i.customer,
+        delivery_date: i.delivery,
+      }));
+      const { data: savedItems, error: saveItemsError } = await supabase
+        .from("purchase_order_items")
+        .upsert(itemRows, { onConflict: "id" })
+        .select("id");
+      if (saveItemsError) throw saveItemsError;
+      if (savedItems?.length !== itemRows.length) {
+        throw new Error("Not all purchase order items were saved.");
+      }
+
+      const retainedIds = new Set(
+        itemRows.filter((item) => item.id !== undefined).map((item) => item.id),
       );
+      const removedIds = (existingItems || [])
+        .map((item) => item.id)
+        .filter((itemId) => !retainedIds.has(itemId));
+      if (removedIds.length > 0) {
+        const { data: deletedItems, error: deleteItemsError } = await supabase
+          .from("purchase_order_items")
+          .delete()
+          .eq("po_id", finalSavedId)
+          .in("id", removedIds)
+          .select("id");
+        if (deleteItemsError) throw deleteItemsError;
+        if (deletedItems?.length !== removedIds.length) {
+          throw new Error("Not all removed purchase order items could be deleted.");
+        }
+      }
+
       alert("Saved Successfully!");
       navigate("/admin/purchase-orders");
     } catch (e) {
-      alert("Error: " + e.message);
+      console.error("Error saving purchase order:", e);
+      alert("Error saving purchase order: " + e.message);
     } finally {
       setLoading(false);
     }

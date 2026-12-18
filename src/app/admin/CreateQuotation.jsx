@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
-import { getNextQuotationNumber } from "../../components/quotationUtils";
+import {
+  getNextQuotationNumber,
+  saveQuotationItems,
+} from "../../components/quotationUtils";
 import {
   Save,
   Loader2,
@@ -84,7 +87,7 @@ export default function CreateQuotation() {
       try {
         const { data: quote, error: qError } = await supabase
           .from("quotations")
-          .select("*")
+          .select("*, companies ( company_name )")
           .eq("id", quoteId)
           .single();
         if (qError) throw qError;
@@ -97,6 +100,7 @@ export default function CreateQuotation() {
 
         setQuoteNo(quote.quotation_number);
         setCompanyId(quote.company_id);
+        setCompanySearch(quote.companies?.company_name || "");
         setAttn(quote.attn_person_name || "");
         setSignatoryId(quote.authorised_signatory_id || "");
         setValidFor(quote.valid_for || "");
@@ -420,7 +424,9 @@ export default function CreateQuotation() {
         const { error: markOldQuoteError } = await supabase
           .from("quotations")
           .update({ is_latest: false })
-          .eq("id", id);
+          .eq("id", id)
+          .select("id")
+          .single();
         if (markOldQuoteError) throw markOldQuoteError;
         const { data: newQuote, error } = await supabase
           .from("quotations")
@@ -441,21 +447,11 @@ export default function CreateQuotation() {
         const { error } = await supabase
           .from("quotations")
           .update(quoteData)
-          .eq("id", id);
+          .eq("id", id)
+          .select("id")
+          .single();
         if (error) throw error;
         finalId = id;
-
-        // 🚨 SAFETY ALARM ADDED HERE (This fixes the duplicate item bug!)
-        const { error: deleteError } = await supabase
-          .from("quotation_items")
-          .delete()
-          .eq("quotation_id", id);
-        if (deleteError) {
-          throw new Error(
-            "Security Block: Supabase refused to delete the old items. Please run the SQL permission fix! Details: " +
-              deleteError.message,
-          );
-        }
       } else {
         // ✅ AUTO-RETRY LOOP ADDED HERE (Prevents 409 Duplicate Key Bug!)
         let activeQuoteNo = quoteNo;
@@ -502,25 +498,7 @@ export default function CreateQuotation() {
         finalId = createdRecord.id;
       }
 
-      const itemRows = items
-        .filter((i) => i.description.trim() !== "")
-        .map((item) => ({
-          quotation_id: finalId,
-          item_code: item.item_code || null,
-          description: item.description,
-          quantity: item.quantity,
-          rate: item.rate,
-          discount: item.discount,
-          amount: item.amount,
-        }));
-
-      if (itemRows.length > 0) {
-        const { error: insertError } = await supabase
-          .from("quotation_items")
-          .insert(itemRows);
-        if (insertError)
-          throw new Error("Failed to save items: " + insertError.message);
-      }
+      await saveQuotationItems(supabase, finalId, items);
       navigate(`/admin/quotations/${finalId}`);
       if (itemCatalogWarning) {
         alert(
@@ -821,7 +799,7 @@ export default function CreateQuotation() {
             <tr key={idx}>
               <td>
                 <input
-                  value={item.item_code}
+                  value={item.item_code || ""}
                   onChange={(e) => updateItem(idx, "item_code", e.target.value)}
                   className={styles.tableInput}
                 />
