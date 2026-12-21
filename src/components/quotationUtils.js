@@ -8,7 +8,10 @@ export async function saveQuotationItems(supabase, quotationId, items) {
   if (existingItemsError) throw existingItemsError;
 
   const itemRows = items
-    .filter((item) => item.description.trim() !== "")
+    .filter(
+      (item) =>
+        typeof item.description === "string" && item.description.trim() !== "",
+    )
     .map((item) => ({
       ...(item.id !== undefined ? { id: item.id } : {}),
       quotation_id: quotationId,

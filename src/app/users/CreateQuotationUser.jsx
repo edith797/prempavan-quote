@@ -295,6 +295,11 @@ export default function CreateQuotationUser() {
     if (!companyId) return alert("Please select a company");
     if (isLoadingItems)
       return alert("Please wait for items to load completely.");
+    const quotationItems = items.filter(
+      (item) => typeof item.description === "string" && item.description.trim(),
+    );
+    if (quotationItems.length === 0)
+      return alert("Add at least one quotation item before previewing.");
 
     const selectedComp = companies.find((c) => c.id === companyId);
     let cgst = 0,
@@ -327,9 +332,7 @@ export default function CreateQuotationUser() {
         notes: notes,
         revision_no: isReviseMode ? currentRevisionNo + 1 : currentRevisionNo,
       },
-      items: items.filter(
-        (item) => item.description && item.description.trim() !== "",
-      ),
+      items: quotationItems,
     };
 
     setPreviewDraftData(draft);
@@ -337,6 +340,12 @@ export default function CreateQuotationUser() {
 
   async function executeRealSave() {
     if (!companyId) return alert("Please select a company");
+    if (
+      !items.some(
+        (item) => typeof item.description === "string" && item.description.trim(),
+      )
+    )
+      return alert("Add at least one quotation item before saving.");
 
     if (isSavingRef.current) return;
     isSavingRef.current = true;
@@ -359,7 +368,7 @@ export default function CreateQuotationUser() {
 
       const newItemsToSave = [];
       items.forEach((row) => {
-        if (!row.description.trim()) return;
+        if (typeof row.description !== "string" || !row.description.trim()) return;
         const exists = itemsMaster.some((m) => {
           if (row.item_code) return m.item_code === row.item_code;
           return m.item_name.toLowerCase() === row.description.toLowerCase();

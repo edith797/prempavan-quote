@@ -120,3 +120,16 @@ test("failed item upsert leaves previously saved quotation items intact", async 
   );
   assert.deepEqual(table.rows, originalRows);
 });
+
+test("quotation saving skips items without a non-empty string description", async () => {
+  const { client, table } = createSupabase([]);
+
+  await saveQuotationItems(client, "quote-1", [
+    { description: null },
+    { description: "   " },
+    { description: "Valid item", quantity: 1, rate: 10, amount: 10 },
+  ]);
+
+  assert.equal(table.rows.length, 1);
+  assert.equal(table.rows[0].description, "Valid item");
+});

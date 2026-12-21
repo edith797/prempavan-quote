@@ -24,45 +24,54 @@ export default function QuotationPreview({
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [signatory, setSignatory] = useState(null);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
+    let isMounted = true;
+
     async function loadData() {
       try {
         setLoading(true);
+        setLoadError("");
 
-        const { data: s } = await supabase
+        const { data: s, error: settingsError } = await supabase
           .from("system_settings")
           .select("*")
           .maybeSingle();
+        if (settingsError) throw settingsError;
 
-        setSettings(
+        const loadedSettings =
           s || {
             company_name: "PREMPAVAN ENGINEERS INDIA PVT LTD",
             address: "Address",
             phone: "",
             email: "",
-          },
-        );
+          };
+        if (isMounted) setSettings(loadedSettings);
 
         if (isPreviewMode) {
-          setQuotation(draftData.quotation);
-          setItems(draftData.items);
+          if (isMounted) {
+            setQuotation(draftData.quotation);
+            setItems(Array.isArray(draftData.items) ? draftData.items : []);
+          }
 
-          const { data: c } = await supabase
+          const { data: c, error: companyError } = await supabase
             .from("companies")
             .select("*")
             .eq("id", draftData.quotation.company_id)
             .single();
-          setCompany(c);
+          if (companyError) throw companyError;
+          if (isMounted) setCompany(c);
 
           if (draftData.quotation.authorised_signatory_id) {
-            const { data: employee } = await supabase
+            const { data: employee, error: employeeError } = await supabase
               .from("employees")
               .select("full_name")
               .eq("id", draftData.quotation.authorised_signatory_id)
               .maybeSingle();
+            if (employeeError) throw employeeError;
 
-            setSignatory(employee);
+            if (isMounted) setSignatory(employee);
           }
         } else if (id) {
           const { data: q, error: qErr } = await supabase
@@ -72,41 +81,51 @@ export default function QuotationPreview({
             .single();
 
           if (qErr) throw qErr;
-          setQuotation(q);
+          if (isMounted) setQuotation(q);
 
-          const { data: c } = await supabase
+          const { data: c, error: companyError } = await supabase
             .from("companies")
             .select("*")
             .eq("id", q.company_id)
             .single();
-          setCompany(c);
+          if (companyError) throw companyError;
+          if (isMounted) setCompany(c);
 
           if (q.authorised_signatory_id) {
-            const { data: employee } = await supabase
+            const { data: employee, error: employeeError } = await supabase
               .from("employees")
               .select("full_name")
               .eq("id", q.authorised_signatory_id)
               .maybeSingle();
+            if (employeeError) throw employeeError;
 
-            setSignatory(employee);
+            if (isMounted) setSignatory(employee);
           }
 
-          const { data: qi } = await supabase
+          const { data: qi, error: itemsError } = await supabase
             .from("quotation_items")
             .select("*")
             .eq("quotation_id", id);
+          if (itemsError) throw itemsError;
 
-          setItems(qi || []);
+          if (isMounted) setItems(qi || []);
         }
       } catch (err) {
         console.error(err);
-        alert("Error loading data");
+        if (isMounted) {
+          setLoadError(
+            err instanceof Error ? err.message : "An unexpected error occurred.",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     }
 
     loadData();
+    return () => {
+      isMounted = false;
+    };
   }, [id, draftData, isPreviewMode]);
 
   const formatCurrency = (amount) => {
@@ -281,8 +300,35 @@ export default function QuotationPreview({
     }
   }
 
+  function renderMessageState(message, isError = false) {
+    return (
+      <div className={`quotation-body ${isPreviewMode ? "preview-mode" : ""}`}>
+        <div className="action-bar">
+          <button
+            className="btn btn-back"
+            onClick={isPreviewMode ? onCancelPreview : handleGoBack}
+          >
+            {isPreviewMode ? "✎ Go Back & Edit" : "← Back"}
+          </button>
+        </div>
+        <div
+          className={`preview-message${isError ? " preview-message-error" : ""}`}
+          role={isError ? "alert" : "status"}
+        >
+          {message}
+        </div>
+      </div>
+    );
+  }
+
   if (loading) return <div className="loading-screen">Loading...</div>;
-  if (!quotation) return <div className="loading-screen">No Data Found</div>;
+  if (loadError) return renderMessageState(`Unable to load quotation: ${loadError}`, true);
+  if (!quotation) return renderMessageState("Quotation data was not found.", true);
+  if (items.length === 0) {
+    return renderMessageState(
+      "This quotation has no saved line items. Go back, add at least one item, and save it again.",
+    );
+  }
 
   return (
     <div className={`quotation-body ${isPreviewMode ? "preview-mode" : ""}`}>

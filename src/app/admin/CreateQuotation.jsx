@@ -288,6 +288,11 @@ export default function CreateQuotation() {
   function handleTriggerPreview() {
     if (!companyId) return alert("Select a company");
     if (!signatoryId) return alert("Please select an Authorised Signatory.");
+    const quotationItems = items.filter(
+      (item) => typeof item.description === "string" && item.description.trim(),
+    );
+    if (quotationItems.length === 0)
+      return alert("Add at least one quotation item before previewing.");
 
     const selectedComp = companies.find((c) => c.id === companyId);
     let cgst = 0,
@@ -319,9 +324,7 @@ export default function CreateQuotation() {
         notes: notes,
         revision_no: isReviseMode ? currentRevisionNo + 1 : currentRevisionNo,
       },
-      items: items.filter(
-        (item) => item.description && item.description.trim() !== "",
-      ),
+      items: quotationItems,
     };
     setPreviewDraftData(draft);
   }
@@ -329,6 +332,12 @@ export default function CreateQuotation() {
   async function executeRealSave() {
     if (!companyId) return alert("Select a company");
     if (!signatoryId) return alert("Please select an Authorised Signatory.");
+    if (
+      !items.some(
+        (item) => typeof item.description === "string" && item.description.trim(),
+      )
+    )
+      return alert("Add at least one quotation item before saving.");
     if (isReviseMode && userRole !== "ADMIN")
       return alert("Permission Denied: Only Admins can create revisions.");
 
@@ -368,7 +377,7 @@ export default function CreateQuotation() {
 
       const newItemsToSave = [];
       items.forEach((row) => {
-        if (!row.description.trim()) return;
+        if (typeof row.description !== "string" || !row.description.trim()) return;
         const exists = itemsMaster.some((m) => {
           if (row.item_code && row.item_code.trim() !== "")
             return m.item_code === row.item_code;
