@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import {
@@ -27,29 +27,39 @@ export default function PurchaseOrderList() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedCompany, setSelectedCompany] = useState("");
 
   // ✅ Added State for Financial Year Filter
   const [selectedFY, setSelectedFY] = useState("");
 
-  useEffect(() => {
-    async function fetchOrders() {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
-          .from("purchase_orders")
-          .select("*")
-          .order("created_at", { ascending: false });
-        if (!error) setOrders(data || []);
-      } catch (error) {
-        console.error("Error loading orders:", error);
-      } finally {
-        setLoading(false);
-      }
+  const fetchOrders = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const { data, error } = await supabase
+        .from("purchase_orders")
+        .select("*")
+        .order("po_date", { ascending: false });
+      if (error) throw error;
+      setOrders(data || []);
+    } catch (error) {
+      console.error("Error loading purchase orders:", error);
+      setOrders([]);
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while loading purchase orders.",
+      );
+    } finally {
+      setLoading(false);
     }
-    fetchOrders();
   }, []);
+
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
   const uniqueCompanies = [
     ...new Set(
@@ -395,6 +405,36 @@ export default function PurchaseOrderList() {
                     Loading...
                   </td>
                 </tr>
+              ) : loadError ? (
+                <tr>
+                  <td
+                    colSpan="5"
+                    role="alert"
+                    style={{
+                      padding: "32px",
+                      textAlign: "center",
+                      color: "#991b1b",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <div>Could not load purchase orders: {loadError}</div>
+                    <button
+                      type="button"
+                      onClick={fetchOrders}
+                      style={{
+                        marginTop: "12px",
+                        padding: "8px 14px",
+                        border: "1px solid #991b1b",
+                        borderRadius: "3px",
+                        background: "#fff",
+                        color: "#991b1b",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Retry
+                    </button>
+                  </td>
+                </tr>
               ) : filteredOrders.length === 0 ? (
                 <tr>
                   <td
@@ -409,7 +449,9 @@ export default function PurchaseOrderList() {
                       fontFamily: "'DM Sans', sans-serif",
                     }}
                   >
-                    No purchase orders found.
+                    {orders.length === 0
+                      ? "No purchase orders are visible. If you expect existing records, verify the Supabase project and purchase_orders read policy for your account."
+                      : "No purchase orders match the selected filters."}
                   </td>
                 </tr>
               ) : (
