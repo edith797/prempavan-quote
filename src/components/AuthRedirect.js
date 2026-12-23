@@ -1,14 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 
 export default function AuthRedirect() {
   const navigate = useNavigate();
   const location = useLocation();
+  const pathnameRef = useRef(location.pathname);
 
   useEffect(() => {
-    async function redirect() {
-      const { data: { user } } = await supabase.auth.getUser();
+    pathnameRef.current = location.pathname;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function redirect(user) {
       if (!user) return;
 
       const { data: profile } = await supabase
@@ -21,28 +27,32 @@ export default function AuthRedirect() {
       // useAuthInit will create it, and the next render/event might catch it.
       if (!profile) return;
 
-      if (profile.role === "ADMIN" && !location.pathname.startsWith("/admin")) {
+      if (profile.role === "ADMIN" && !pathnameRef.current.startsWith("/admin")) {
         navigate("/admin/dashboard", { replace: true });
       }
 
-      if (profile.role === "USER" && !location.pathname.startsWith("/user")) {
+      if (profile.role === "USER" && !pathnameRef.current.startsWith("/user")) {
         navigate("/user/dashboard", { replace: true });
       }
     }
 
-    // Run on mount
-    redirect();
-
-    // Run whenever auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') {
-        // Give useAuthInit a tiny moment to create the profile first
-        setTimeout(redirect, 500); 
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+        setTimeout(() => {
+          if (active) {
+            redirect(session?.user).catch((error) => {
+              console.error("Could not redirect the signed-in user:", error);
+            });
+          }
+        }, 500);
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, [navigate, location.pathname]);
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [navigate]);
 
   return null;
 }

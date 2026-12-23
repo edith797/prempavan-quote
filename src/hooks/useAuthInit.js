@@ -3,8 +3,9 @@ import { supabase } from "../lib/supabaseClient";
 
 export default function useAuthInit() {
   useEffect(() => {
-    async function init() {
-      const { data: { user } } = await supabase.auth.getUser();
+    let active = true;
+
+    async function init(user) {
       if (!user) return;
 
       // 1️⃣ Get employee by email
@@ -41,16 +42,21 @@ export default function useAuthInit() {
       }
     }
 
-    // Run on mount
-    init();
-
-    // 🛑 CRITICAL ADDITION: Run when user logs in
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') {
-        init();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+        setTimeout(() => {
+          if (active) {
+            init(session?.user).catch((error) => {
+              console.error("Could not initialize the signed-in user:", error);
+            });
+          }
+        }, 0);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 }
