@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLogin from "./auth/AdminLogin";
 import useAuthInit from "./hooks/useAuthInit";
 import AuthRedirect from "./components/AuthRedirect";
+import RequireAuth from "./components/RequireAuth";
 
 // ================= ADMIN =================
 import AdminLayout from "./app/admin/AdminLayout";
@@ -38,7 +39,14 @@ export default function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
 
         {/* ================= ADMIN AREA ================= */}
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route
+          path="/admin"
+          element={
+            <RequireAuth role="ADMIN">
+              <AdminLayout />
+            </RequireAuth>
+          }
+        >
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="companies" element={<CompanyMaster />} />
           {/* ✅ QUOTATIONS ROUTES */}
@@ -80,7 +88,14 @@ export default function App() {
         </Route>
 
         {/* ================= USER AREA ================= */}
-        <Route path="/user" element={<UserLayout />}>
+        <Route
+          path="/user"
+          element={
+            <RequireAuth role="USER">
+              <UserLayout />
+            </RequireAuth>
+          }
+        >
           <Route path="dashboard" element={<UserDashboard />} />
           {/* ✅ USER QUOTATIONS ROUTES */}
           <Route path="quotations" element={<MyQuotations />} />

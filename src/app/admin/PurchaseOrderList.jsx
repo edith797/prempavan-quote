@@ -48,9 +48,8 @@ export default function PurchaseOrderList() {
       console.error("Error loading purchase orders:", error);
       setOrders([]);
       setLoadError(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while loading purchase orders.",
+        error?.message ||
+          "An unexpected error occurred while loading purchase orders.",
       );
     } finally {
       setLoading(false);

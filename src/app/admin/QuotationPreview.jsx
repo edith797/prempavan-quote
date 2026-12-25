@@ -114,7 +114,7 @@ export default function QuotationPreview({
         console.error(err);
         if (isMounted) {
           setLoadError(
-            err instanceof Error ? err.message : "An unexpected error occurred.",
+            err?.message || "An unexpected error occurred.",
           );
         }
       } finally {

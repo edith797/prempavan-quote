@@ -10,11 +10,14 @@ import {
   Edit, // ✅ Added Edit Icon
   FilePlus, // ✅ Added Revise Icon
 } from "lucide-react";
+import LoadError from "../../components/LoadError";
 import styles from "../admin/AllQuotations.module.css";
 
 export default function MyQuotations() {
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
 
@@ -23,7 +26,9 @@ export default function MyQuotations() {
       try {
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser();
+        if (userError) throw userError;
         if (!user) return;
 
         // ✅ FETCH EVERYTHING (No 'is_latest' filter)
@@ -39,12 +44,19 @@ export default function MyQuotations() {
         setQuotes(data || []);
       } catch (error) {
         console.error("Error:", error.message);
+        setLoadError(error.message);
       } finally {
         setLoading(false);
       }
     }
     fetchQuotations();
-  }, []);
+  }, [reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  };
 
   const filteredQuotes = useMemo(() => {
     return quotes.filter((q) =>
@@ -88,7 +100,9 @@ export default function MyQuotations() {
       </div>
 
       {loading ? (
-        <p>Loading...</p>
+        <p style={{ color: "#64748b" }}>Loading...</p>
+      ) : loadError ? (
+        <LoadError what="your quotations" message={loadError} onRetry={retry} />
       ) : (
         <div className={styles.tableContainer}>
           <table className={styles.table}>

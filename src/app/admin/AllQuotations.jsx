@@ -14,6 +14,7 @@ import {
   FilePlus,
   Calendar, // ✅ Added Calendar Icon for FY Filter
 } from "lucide-react";
+import LoadError from "../../components/LoadError";
 import styles from "./AllQuotations.module.css";
 
 // ✅ Helper to calculate Financial Year from a Date string
@@ -35,6 +36,8 @@ export default function AllQuotations() {
   const [employees, setEmployees] = useState([]);
   const [employeeLookup, setEmployeeLookup] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [updating, setUpdating] = useState(null);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -78,12 +81,19 @@ export default function AllQuotations() {
         setQuotes(data || []);
       } catch (error) {
         console.error("Error loading data:", error.message);
+        setLoadError(error.message);
       } finally {
         setLoading(false);
       }
     }
     init();
-  }, []);
+  }, [reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  };
 
   async function handleDelete(e, id) {
     e.stopPropagation();
@@ -395,6 +405,8 @@ export default function AllQuotations() {
         >
           <Loader2 size={18} className="animate-spin" /> Loading...
         </div>
+      ) : loadError ? (
+        <LoadError what="quotations" message={loadError} onRetry={retry} />
       ) : (
         <div className={styles.tableContainer}>
           <table className={styles.table}>

@@ -8,12 +8,14 @@ import {
   Loader2, 
   Search 
 } from "lucide-react";
+import LoadError from "../../components/LoadError";
 import styles from "./UserManagement.module.css";
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -28,8 +30,10 @@ export default function UserManagement() {
 
       if (error) throw error;
       setUsers(data || []);
+      setLoadError("");
     } catch (err) {
       console.error("Error fetching users:", err);
+      setLoadError(err.message);
     } finally {
       setFetching(false);
     }
@@ -131,6 +135,15 @@ export default function UserManagement() {
       <div className={styles.tableCard}>
         {fetching ? (
           <p className={styles.loadingText}>Loading employees...</p>
+        ) : loadError ? (
+          <LoadError
+            what="employees"
+            message={loadError}
+            onRetry={() => {
+              setFetching(true);
+              fetchUsers();
+            }}
+          />
         ) : (
           <div className={styles.tableContainer}>
             <table className={styles.table}>

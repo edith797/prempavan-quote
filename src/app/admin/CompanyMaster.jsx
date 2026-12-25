@@ -1,12 +1,14 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { Plus, X, Building2, MapPin, Search, Users, Truck } from "lucide-react";
+import LoadError from "../../components/LoadError";
 import styles from "./CompanyMaster.module.css";
 
 export default function CompanyMaster() {
   const [quoteCompanies, setQuoteCompanies] = useState([]);
   const [poCompanies, setPoCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -22,6 +24,7 @@ export default function CompanyMaster() {
   const fetchAllData = useCallback(async () => {
     try {
       setLoading(true);
+      setLoadError("");
 
       // Fetch both databases at the same time
       const [quoteRes, poRes] = await Promise.all([
@@ -42,6 +45,7 @@ export default function CompanyMaster() {
       setPoCompanies(poRes.data || []);
     } catch (error) {
       console.error("Error fetching master data:", error.message);
+      setLoadError(error.message);
     } finally {
       setLoading(false);
     }
@@ -198,6 +202,8 @@ export default function CompanyMaster() {
         <p style={{ color: "#b49448", fontWeight: "bold" }}>
           Loading database...
         </p>
+      ) : loadError ? (
+        <LoadError what="companies" message={loadError} onRetry={fetchAllData} />
       ) : (
         <div className={styles.tableContainer}>
           <table className={styles.table}>

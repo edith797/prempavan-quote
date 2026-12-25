@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { TrendingUp, FileText, CheckCircle } from "lucide-react";
+import LoadError from "../../components/LoadError";
 import styles from "./AdminDashboard.module.css";
 
 export default function AdminDashboard() {
@@ -12,6 +13,8 @@ export default function AdminDashboard() {
   });
   const [recentQuotes, setRecentQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function loadStats() {
@@ -64,14 +67,28 @@ export default function AdminDashboard() {
         }
       } catch (error) {
         console.error("Dashboard error:", error);
+        setLoadError(error.message);
       } finally {
         setLoading(false);
       }
     }
     loadStats();
-  }, []);
+  }, [reloadKey]);
 
-  if (loading) return <div style={{ padding: "20px" }}>Loading stats...</div>;
+  const retry = () => {
+    setLoading(true);
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  };
+
+  if (loading)
+    return (
+      <div style={{ padding: "20px", color: "#64748b" }}>Loading stats...</div>
+    );
+  if (loadError)
+    return (
+      <LoadError what="the dashboard" message={loadError} onRetry={retry} />
+    );
 
   return (
     <div className={styles.container}>

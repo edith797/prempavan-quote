@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { TrendingUp, FileText, CheckCircle, Clock } from "lucide-react";
+import LoadError from "../../components/LoadError";
 import styles from "./UserDashboard.module.css";
 
 export default function UserDashboard() {
@@ -12,6 +13,8 @@ export default function UserDashboard() {
   });
   const [recentQuotes, setRecentQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   // ✅ 1. State for User Name
   const [userName, setUserName] = useState("User");
@@ -22,7 +25,9 @@ export default function UserDashboard() {
         // 1. Get Logged In User ID
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser();
+        if (userError) throw userError;
         if (!user) return;
 
         // ✅ 2. Fetch User's Name from Employees Table
@@ -63,15 +68,28 @@ export default function UserDashboard() {
         setRecentQuotes(data.slice(0, 5)); // Top 5
       } catch (error) {
         console.error("Error loading user dashboard:", error);
+        setLoadError(error.message);
       } finally {
         setLoading(false);
       }
     }
     loadStats();
-  }, []);
+  }, [reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setLoadError("");
+    setReloadKey((key) => key + 1);
+  };
 
   if (loading)
-    return <div style={{ padding: "40px" }}>Loading Dashboard...</div>;
+    return (
+      <div style={{ padding: "40px", color: "#64748b" }}>Loading Dashboard...</div>
+    );
+  if (loadError)
+    return (
+      <LoadError what="the dashboard" message={loadError} onRetry={retry} />
+    );
 
   return (
     <div className={styles.container}>
