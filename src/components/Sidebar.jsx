@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   ShoppingCart,
+  Download,
 } from "lucide-react";
 import "./Sidebar.css";
 
@@ -112,6 +113,14 @@ export default function Sidebar({ isOpen, toggle }) {
             label="User Management"
             isOpen={isOpen}
             active={location.pathname === "/admin/users"}
+            onClick={() => setIsMobileOpen(false)}
+          />
+          <SidebarLink
+            to="/admin/backup"
+            icon={<Download size={20} />}
+            label="Backup Download"
+            isOpen={isOpen}
+            active={location.pathname === "/admin/backup"}
             onClick={() => setIsMobileOpen(false)}
           />
     

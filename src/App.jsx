@@ -13,6 +13,7 @@ import CreateQuotation from "./app/admin/CreateQuotation";
 import QuotationPreview from "./app/admin/QuotationPreview";
 
 import UserManagement from "./app/admin/UserManagement";
+import BackupDownload from "./app/admin/BackupDownload";
 
 // ✅ IMPORT PURCHASE ORDER COMPONENTS
 import PurchaseOrderList from "./app/admin/PurchaseOrderList";
@@ -85,6 +86,7 @@ export default function App() {
           <Route path="purchase-order/:id" element={<CreatePurchaseOrder />} />
         
           <Route path="users" element={<UserManagement />} />
+          <Route path="backup" element={<BackupDownload />} />
         </Route>
 
         {/* ================= USER AREA ================= */}

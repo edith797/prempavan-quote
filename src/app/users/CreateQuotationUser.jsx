@@ -149,7 +149,7 @@ export default function CreateQuotationUser() {
     async function loadInstantData() {
       const { data: compData } = await supabase
         .from("companies")
-        .select("id, company_name")
+        .select("id, company_name, gst_type")
         .order("company_name");
       if (isMounted) setCompanies(compData || []);
 
@@ -168,8 +168,13 @@ export default function CreateQuotationUser() {
       if ((isEditMode || isReviseMode) && isMounted) {
         await loadQuotationForEdit(id);
       } else if (isMounted) {
-        const quotationNo = await getNextQuotationNumber(supabase);
-        setQuoteNo(quotationNo);
+        try {
+          const quotationNo = await getNextQuotationNumber(supabase);
+          if (isMounted) setQuoteNo(quotationNo);
+        } catch (error) {
+          // The number is looked up again when the quotation is saved.
+          console.error("Could not get the next quotation number:", error);
+        }
       }
     }
 
@@ -452,7 +457,7 @@ export default function CreateQuotationUser() {
         finalId = id;
         await saveQuotationItems(supabase, finalId, items);
       } else {
-        let activeQuoteNo = quoteNo;
+        let activeQuoteNo = quoteNo || (await getNextQuotationNumber(supabase));
         let dbInsertError = null;
         let createdRecord = null;
 
