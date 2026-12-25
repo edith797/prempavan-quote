@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
-import { getNextPONumber } from "../../components/quotationUtils";
+import { getNextPONumber, saveItemRows } from "../../components/quotationUtils";
 import html2pdf from "html2pdf.js";
 import {
   Trash2,
@@ -288,15 +288,9 @@ export default function CreatePurchaseOrder() {
       }
       if (!finalSavedId) throw new Error("Purchase order was not saved.");
 
-      const { data: existingItems, error: existingItemsError } = await supabase
-        .from("purchase_order_items")
-        .select("id")
-        .eq("po_id", finalSavedId);
-      if (existingItemsError) throw existingItemsError;
-
       const itemRows = items.map((i) => ({
-        ...(existingItemIds.current.has(i.id) ? { id: i.id } : {}),
-        po_id: finalSavedId,
+        // Rows added in the form carry a temporary id that must not be saved.
+        id: existingItemIds.current.has(i.id) ? i.id : undefined,
         drg_no: i.drgNo,
         description: i.description,
         quotation_ref: i.quotationNo,
@@ -308,33 +302,13 @@ export default function CreatePurchaseOrder() {
         customer_ref: i.customer,
         delivery_date: i.delivery,
       }));
-      const { data: savedItems, error: saveItemsError } = await supabase
-        .from("purchase_order_items")
-        .upsert(itemRows, { onConflict: "id" })
-        .select("id");
-      if (saveItemsError) throw saveItemsError;
-      if (savedItems?.length !== itemRows.length) {
-        throw new Error("Not all purchase order items were saved.");
-      }
-
-      const retainedIds = new Set(
-        itemRows.filter((item) => item.id !== undefined).map((item) => item.id),
-      );
-      const removedIds = (existingItems || [])
-        .map((item) => item.id)
-        .filter((itemId) => !retainedIds.has(itemId));
-      if (removedIds.length > 0) {
-        const { data: deletedItems, error: deleteItemsError } = await supabase
-          .from("purchase_order_items")
-          .delete()
-          .eq("po_id", finalSavedId)
-          .in("id", removedIds)
-          .select("id");
-        if (deleteItemsError) throw deleteItemsError;
-        if (deletedItems?.length !== removedIds.length) {
-          throw new Error("Not all removed purchase order items could be deleted.");
-        }
-      }
+      await saveItemRows(supabase, {
+        table: "purchase_order_items",
+        parentColumn: "po_id",
+        parentId: finalSavedId,
+        rows: itemRows,
+        label: "purchase order",
+      });
 
       alert("Saved Successfully!");
       navigate("/admin/purchase-orders");

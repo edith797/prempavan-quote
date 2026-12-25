@@ -1,20 +1,75 @@
 // src/components/quotationUtils.js
 
-export async function saveQuotationItems(supabase, quotationId, items) {
+// Makes the item rows stored for one parent record match `rows`.
+export async function saveItemRows(
+  supabase,
+  { table, parentColumn, parentId, rows, label },
+) {
   const { data: existingItems, error: existingItemsError } = await supabase
-    .from("quotation_items")
+    .from(table)
     .select("id")
-    .eq("quotation_id", quotationId);
+    .eq(parentColumn, parentId);
   if (existingItemsError) throw existingItemsError;
 
-  const itemRows = items
+  const existingIds = new Set((existingItems || []).map((item) => item.id));
+  const rowsToUpdate = [];
+  const rowsToInsert = [];
+  rows.forEach(({ id, ...values }) => {
+    const row = { ...values, [parentColumn]: parentId };
+    // An id from another parent (e.g. the quotation being revised) must not be
+    // reused, or the upsert would move that parent's row to this one.
+    if (existingIds.has(id)) rowsToUpdate.push({ id, ...row });
+    else rowsToInsert.push(row);
+  });
+
+  // Written separately: in a mixed batch, Supabase sends a null id for rows
+  // without one instead of letting the database generate it.
+  if (rowsToUpdate.length > 0) {
+    const { data, error } = await supabase
+      .from(table)
+      .upsert(rowsToUpdate, { onConflict: "id" })
+      .select("id");
+    if (error) throw error;
+    if (data?.length !== rowsToUpdate.length) {
+      throw new Error(`Not all ${label} items were saved.`);
+    }
+  }
+
+  if (rowsToInsert.length > 0) {
+    const { data, error } = await supabase
+      .from(table)
+      .insert(rowsToInsert)
+      .select("id");
+    if (error) throw error;
+    if (data?.length !== rowsToInsert.length) {
+      throw new Error(`Not all ${label} items were saved.`);
+    }
+  }
+
+  const retainedIds = new Set(rowsToUpdate.map((row) => row.id));
+  const removedIds = [...existingIds].filter((id) => !retainedIds.has(id));
+  if (removedIds.length > 0) {
+    const { data, error } = await supabase
+      .from(table)
+      .delete()
+      .eq(parentColumn, parentId)
+      .in("id", removedIds)
+      .select("id");
+    if (error) throw error;
+    if (data?.length !== removedIds.length) {
+      throw new Error(`Not all removed ${label} items could be deleted.`);
+    }
+  }
+}
+
+export async function saveQuotationItems(supabase, quotationId, items) {
+  const rows = items
     .filter(
       (item) =>
         typeof item.description === "string" && item.description.trim() !== "",
     )
     .map((item) => ({
-      ...(item.id !== undefined ? { id: item.id } : {}),
-      quotation_id: quotationId,
+      id: item.id,
       item_code: item.item_code || null,
       description: item.description,
       quantity: item.quantity,
@@ -23,36 +78,13 @@ export async function saveQuotationItems(supabase, quotationId, items) {
       amount: item.amount,
     }));
 
-  if (itemRows.length > 0) {
-    const { data: savedItems, error } = await supabase
-      .from("quotation_items")
-      .upsert(itemRows, { onConflict: "id" })
-      .select("id");
-    if (error) throw error;
-    if (savedItems?.length !== itemRows.length) {
-      throw new Error("Not all quotation items were saved.");
-    }
-  }
-
-  const retainedIds = new Set(
-    itemRows.filter((item) => item.id !== undefined).map((item) => item.id),
-  );
-  const removedIds = (existingItems || [])
-    .map((item) => item.id)
-    .filter((itemId) => !retainedIds.has(itemId));
-
-  if (removedIds.length > 0) {
-    const { data: deletedItems, error } = await supabase
-      .from("quotation_items")
-      .delete()
-      .eq("quotation_id", quotationId)
-      .in("id", removedIds)
-      .select("id");
-    if (error) throw error;
-    if (deletedItems?.length !== removedIds.length) {
-      throw new Error("Not all removed quotation items could be deleted.");
-    }
-  }
+  await saveItemRows(supabase, {
+    table: "quotation_items",
+    parentColumn: "quotation_id",
+    parentId: quotationId,
+    rows,
+    label: "quotation",
+  });
 }
 
 export async function getNextQuotationNumber(supabase) {
