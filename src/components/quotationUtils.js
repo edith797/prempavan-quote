@@ -87,19 +87,37 @@ export async function saveQuotationItems(supabase, quotationId, items) {
   });
 }
 
-export async function deleteQuotation(supabase, quotationId) {
+async function deleteWithItems(supabase, { table, itemsTable, parentColumn, id }) {
   const { error: itemsError } = await supabase
-    .from("quotation_items")
+    .from(itemsTable)
     .delete()
-    .eq("quotation_id", quotationId);
+    .eq(parentColumn, id);
   if (itemsError) throw itemsError;
   const { error } = await supabase
-    .from("quotations")
+    .from(table)
     .delete()
-    .eq("id", quotationId)
+    .eq("id", id)
     .select("id")
     .single();
   if (error) throw error;
+}
+
+export function deleteQuotation(supabase, quotationId) {
+  return deleteWithItems(supabase, {
+    table: "quotations",
+    itemsTable: "quotation_items",
+    parentColumn: "quotation_id",
+    id: quotationId,
+  });
+}
+
+export function deletePurchaseOrder(supabase, purchaseOrderId) {
+  return deleteWithItems(supabase, {
+    table: "purchase_orders",
+    itemsTable: "purchase_order_items",
+    parentColumn: "po_id",
+    id: purchaseOrderId,
+  });
 }
 
 async function setIsLatest(supabase, quotationId, isLatest) {

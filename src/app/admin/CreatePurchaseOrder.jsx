@@ -2,7 +2,11 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { loadPdfTool } from "../../lib/loadPdfTool";
-import { getNextPONumber, saveItemRows } from "../../components/quotationUtils";
+import {
+  deletePurchaseOrder,
+  getNextPONumber,
+  saveItemRows,
+} from "../../components/quotationUtils";
 import {
   Trash2,
   Save,
@@ -302,13 +306,23 @@ export default function CreatePurchaseOrder() {
         customer_ref: i.customer,
         delivery_date: i.delivery,
       }));
-      await saveItemRows(supabase, {
-        table: "purchase_order_items",
-        parentColumn: "po_id",
-        parentId: finalSavedId,
-        rows: itemRows,
-        label: "purchase order",
-      });
+      try {
+        await saveItemRows(supabase, {
+          table: "purchase_order_items",
+          parentColumn: "po_id",
+          parentId: finalSavedId,
+          rows: itemRows,
+          label: "purchase order",
+        });
+      } catch (itemsError) {
+        // Do not leave an empty new order behind. An existing one is kept.
+        if (!id) {
+          await deletePurchaseOrder(supabase, finalSavedId).catch((cleanupError) =>
+            console.error("Could not remove the empty purchase order:", cleanupError),
+          );
+        }
+        throw itemsError;
+      }
 
       alert("Saved Successfully!");
       navigate("/admin/purchase-orders");
