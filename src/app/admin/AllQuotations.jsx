@@ -145,7 +145,7 @@ export default function AllQuotations() {
   );
 
   const filteredEmployees = employees.filter((e) =>
-    e.full_name.toLowerCase().includes(employeeSearchInput.toLowerCase()),
+    (e.full_name || "").toLowerCase().includes(employeeSearchInput.toLowerCase()),
   );
 
   // ✅ Extract unique Financial Years for the dropdown
@@ -158,7 +158,7 @@ export default function AllQuotations() {
 
   // ✅ Apply all filters (Search, Company, User, AND Financial Year)
   const filteredQuotes = quotes.filter((q) => {
-    const matchesSearch = q.quotation_number
+    const matchesSearch = (q.quotation_number || "")
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
     const matchesCompany = selectedCompany

@@ -1,7 +1,10 @@
 import UserSidebar from "../../components/UserSidebar";
-import { Outlet } from "react-router-dom";
+import ErrorBoundary from "../../components/ErrorBoundary";
+import { Outlet, useLocation } from "react-router-dom";
 
 export default function UserLayout() {
+  const { pathname } = useLocation();
+
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
       {/* Sidebar stays fixed */}
@@ -17,7 +20,9 @@ export default function UserLayout() {
           height: "100%"     // Ensures it fills the container
         }}
       >
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   );

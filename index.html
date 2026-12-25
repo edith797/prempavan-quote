@@ -5,9 +5,79 @@
     <link rel="icon" type="image/svg+xml" href="/company-logo.png  " />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PremPavan</title>
+    <!-- Runs without the app's own files, so it can report when they fail to load. -->
+    <script>
+      (function () {
+        var RETRY_KEY = "app-load-retried";
+        function notStarted() {
+          return document.getElementById("app-loading");
+        }
+        function showProblem() {
+          var box = notStarted();
+          if (!box) return;
+          box.innerHTML =
+            "<h2>The app could not load</h2>" +
+            "<p>The connection may have dropped while it was downloading. Check your internet and try again.</p>" +
+            '<button type="button">Reload</button>';
+          box.querySelector("button").onclick = function () {
+            location.reload();
+          };
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (!event.target || event.target.tagName !== "SCRIPT") return;
+            // A dropped download usually works the second time, so retry once.
+            try {
+              if (!sessionStorage.getItem(RETRY_KEY)) {
+                sessionStorage.setItem(RETRY_KEY, "1");
+                location.reload();
+                return;
+              }
+            } catch (e) {
+              // Storage is blocked: show the message instead of risking a reload loop.
+            }
+            showProblem();
+          },
+          true,
+        );
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            if (notStarted()) return showProblem();
+            try {
+              sessionStorage.removeItem(RETRY_KEY);
+            } catch (e) {
+              // Nothing was stored.
+            }
+          }, 3000);
+        });
+        // Covers a download that stalls without failing.
+        setTimeout(showProblem, 30000);
+      })();
+    </script>
+    <style>
+      #app-loading {
+        margin: auto;
+        padding: 24px;
+        max-width: 420px;
+        text-align: center;
+        font-family: sans-serif;
+        line-height: 1.5;
+        color: #fff;
+      }
+      #app-loading button {
+        padding: 10px 24px;
+        border: 0;
+        border-radius: 3px;
+        background: #b49448;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="app-loading">Loading PremPavan...</div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

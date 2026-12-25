@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import { loadPdfTool } from "../../lib/loadPdfTool";
 import { getNextPONumber, saveItemRows } from "../../components/quotationUtils";
-import html2pdf from "html2pdf.js";
 import {
   Trash2,
   Save,
@@ -157,7 +157,7 @@ export default function CreatePurchaseOrder() {
           setContactPerson(po.contact_person || "");
           setSelectedVendorId(po.vendor_id || "");
           setVendorDetails({ name: po.vendor_name, address: po.vendor_address });
-          setVendorSearch(po.vendor_name);
+          setVendorSearch(po.vendor_name || "");
           existingItemIds.current = new Set((pi || []).map((item) => item.id));
           if (pi) setItems(
             pi.map((i) => ({
@@ -193,7 +193,7 @@ export default function CreatePurchaseOrder() {
     setShowVendorList(false);
   };
   const filteredVendors = vendors.filter((v) =>
-    v.name.toLowerCase().includes(vendorSearch.toLowerCase()),
+    (v.name || "").toLowerCase().includes(vendorSearch.toLowerCase()),
   );
   const handleItemChange = (itemId, field, value) =>
     setItems(
@@ -330,6 +330,7 @@ export default function CreatePurchaseOrder() {
     setPdfLoading(true);
 
     try {
+      const html2pdf = await loadPdfTool();
       const options = {
         margin: [5, 6, 5, 6],
         filename: `PO-${poNumber}.pdf`,

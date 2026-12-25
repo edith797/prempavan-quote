@@ -87,6 +87,87 @@ export async function saveQuotationItems(supabase, quotationId, items) {
   });
 }
 
+export async function deleteQuotation(supabase, quotationId) {
+  const { error: itemsError } = await supabase
+    .from("quotation_items")
+    .delete()
+    .eq("quotation_id", quotationId);
+  if (itemsError) throw itemsError;
+  const { error } = await supabase
+    .from("quotations")
+    .delete()
+    .eq("id", quotationId)
+    .select("id")
+    .single();
+  if (error) throw error;
+}
+
+async function setIsLatest(supabase, quotationId, isLatest) {
+  const { error } = await supabase
+    .from("quotations")
+    .update({ is_latest: isLatest })
+    .eq("id", quotationId)
+    .select("id")
+    .single();
+  if (error) throw error;
+}
+
+// Saves a complete revision before the original becomes history. If any step
+// fails, the original stays the latest version and the new one is removed.
+export async function saveQuotationRevision(
+  supabase,
+  { originalId, quotationNumber, quoteData, items },
+) {
+  const { data: original, error: originalError } = await supabase
+    .from("quotations")
+    .select("id, revision_no, parent_quotation_id, created_by, is_latest")
+    .eq("id", originalId)
+    .single();
+  if (originalError) throw originalError;
+  if (!original.is_latest) {
+    throw new Error("This quotation has already been revised. Refresh the page.");
+  }
+
+  const { data: revision, error: insertError } = await supabase
+    .from("quotations")
+    .insert([
+      {
+        ...quoteData,
+        quotation_number: quotationNumber,
+        revision_no: (original.revision_no || 0) + 1,
+        parent_quotation_id: original.parent_quotation_id || original.id,
+        created_by: original.created_by,
+        is_latest: false,
+      },
+    ])
+    .select("id")
+    .single();
+  if (insertError?.code === "23505") {
+    throw new Error("This quotation has already been revised. Refresh the page.");
+  }
+  if (insertError) throw insertError;
+
+  try {
+    await saveQuotationItems(supabase, revision.id, items);
+    await setIsLatest(supabase, originalId, false);
+    await setIsLatest(supabase, revision.id, true);
+  } catch (error) {
+    try {
+      // Also needed when the change above timed out but was still applied.
+      await setIsLatest(supabase, originalId, true);
+      await deleteQuotation(supabase, revision.id);
+    } catch (cleanupError) {
+      console.error("Could not undo the failed revision:", cleanupError);
+      throw new Error(
+        `${error.message} The unfinished revision could not be removed, so check ${quotationNumber} in the quotation list before trying again.`,
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+  return revision.id;
+}
+
 export async function getNextQuotationNumber(supabase) {
   const today = new Date();
   const month = today.getMonth(); // 0 = Jan, 3 = Apr, etc.

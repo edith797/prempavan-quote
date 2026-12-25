@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import ErrorBoundary from "../../components/ErrorBoundary";
 import Sidebar from "../../components/Sidebar";
 import "./AdminLayout.css"; // ✅ Import the CSS file
 
 export default function AdminLayout() {
   const [isOpen, setIsOpen] = useState(true);
+  const { pathname } = useLocation();
 
   return (
     <div className="admin-layout">
@@ -18,7 +20,9 @@ export default function AdminLayout() {
 
       {/* Main Content */}
       <main className="main-content">
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   );

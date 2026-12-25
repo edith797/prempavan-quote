@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
-import html2pdf from "html2pdf.js";
+import { loadPdfTool } from "../../lib/loadPdfTool";
 import "./QuotationPreview.css";
 
 // ✅ THE FIX 1: Reduced to 9 items to allow room for multiline text
@@ -145,7 +145,14 @@ export default function QuotationPreview({
     return chunks;
   }, [items]);
 
-  function downloadPDF() {
+  async function downloadPDF() {
+    let html2pdf;
+    try {
+      html2pdf = await loadPdfTool();
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
     const element = document.getElementById("quotation-container-full");
     const pagesList = element.querySelectorAll(".a4-page");
 

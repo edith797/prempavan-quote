@@ -60,7 +60,9 @@ export default function MyQuotations() {
 
   const filteredQuotes = useMemo(() => {
     return quotes.filter((q) =>
-      q.quotation_number.toLowerCase().includes(searchTerm.toLowerCase()),
+      (q.quotation_number || "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()),
     );
   }, [quotes, searchTerm]);
 

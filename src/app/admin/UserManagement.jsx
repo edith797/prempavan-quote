@@ -159,7 +159,7 @@ export default function UserManagement() {
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td className={styles.nameCell}>
-                      <div className={styles.avatar}>{u.full_name.charAt(0).toUpperCase()}</div>
+                      <div className={styles.avatar}>{(u.full_name || "?").charAt(0).toUpperCase()}</div>
                       {u.full_name}
                     </td>
                     <td>{u.email}</td>

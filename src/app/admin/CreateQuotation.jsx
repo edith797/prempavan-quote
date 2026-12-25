@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import {
+  deleteQuotation,
   getNextQuotationNumber,
   saveQuotationItems,
+  saveQuotationRevision,
 } from "../../components/quotationUtils";
 import {
   Save,
@@ -424,34 +426,12 @@ export default function CreateQuotation() {
       let finalId = null;
 
       if (isReviseMode) {
-        const { data: oldQuote, error: oldQuoteError } = await supabase
-          .from("quotations")
-          .select("revision_no, parent_quotation_id, id, created_by")
-          .eq("id", id)
-          .single();
-        if (oldQuoteError) throw oldQuoteError;
-        const { error: markOldQuoteError } = await supabase
-          .from("quotations")
-          .update({ is_latest: false })
-          .eq("id", id)
-          .select("id")
-          .single();
-        if (markOldQuoteError) throw markOldQuoteError;
-        const { data: newQuote, error } = await supabase
-          .from("quotations")
-          .insert([
-            {
-              ...quoteData,
-              quotation_number: quoteNo,
-              revision_no: (oldQuote.revision_no || 0) + 1,
-              parent_quotation_id: oldQuote.parent_quotation_id || oldQuote.id,
-              created_by: oldQuote.created_by,
-            },
-          ])
-          .select()
-          .single();
-        if (error) throw error;
-        finalId = newQuote.id;
+        finalId = await saveQuotationRevision(supabase, {
+          originalId: id,
+          quotationNumber: quoteNo,
+          quoteData,
+          items,
+        });
       } else if (isEditMode) {
         const { error } = await supabase
           .from("quotations")
@@ -461,6 +441,7 @@ export default function CreateQuotation() {
           .single();
         if (error) throw error;
         finalId = id;
+        await saveQuotationItems(supabase, finalId, items);
       } else {
         // ✅ AUTO-RETRY LOOP ADDED HERE (Prevents 409 Duplicate Key Bug!)
         let activeQuoteNo = quoteNo;
@@ -505,9 +486,17 @@ export default function CreateQuotation() {
         if (!createdRecord)
           throw new Error("Quotation was not created. Please try again.");
         finalId = createdRecord.id;
+        try {
+          await saveQuotationItems(supabase, finalId, items);
+        } catch (itemsError) {
+          // Do not leave an empty quotation behind.
+          await deleteQuotation(supabase, finalId).catch((cleanupError) =>
+            console.error("Could not remove the empty quotation:", cleanupError),
+          );
+          throw itemsError;
+        }
       }
 
-      await saveQuotationItems(supabase, finalId, items);
       navigate(`/admin/quotations/${finalId}`);
       if (itemCatalogWarning) {
         alert(
@@ -519,7 +508,7 @@ export default function CreateQuotation() {
       console.error("Error saving quotation:", err);
       alert(
         "Error saving: " +
-          (err instanceof Error ? err.message : String(err)),
+          (err?.message || String(err)),
       );
     } finally {
       setSaving(false);
@@ -530,7 +519,7 @@ export default function CreateQuotation() {
   const filteredCompanies = useMemo(() => {
     if (!companySearch.trim()) return companies;
     return companies.filter((c) =>
-      c.company_name.toLowerCase().includes(companySearch.toLowerCase()),
+      (c.company_name || "").toLowerCase().includes(companySearch.toLowerCase()),
     );
   }, [companies, companySearch]);
 
@@ -852,7 +841,7 @@ export default function CreateQuotation() {
                   className={styles.tableInput}
                 />
               </td>
-              <td>₹{item.amount.toFixed(2)}</td>
+              <td>₹{Number(item.amount || 0).toFixed(2)}</td>
               <td>
                 <button
                   onClick={() => removeItemRow(idx)}
