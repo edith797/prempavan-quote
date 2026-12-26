@@ -15,6 +15,7 @@ import {
   Calendar, // ✅ Added Calendar Icon for FY Filter
 } from "lucide-react";
 import LoadError from "../../components/LoadError";
+import { formatAmount } from "../../lib/dashboardStats";
 import styles from "./AllQuotations.module.css";
 
 // ✅ Helper to calculate Financial Year from a Date string
@@ -416,7 +417,7 @@ export default function AllQuotations() {
                 <th className={styles.th}>Created By</th>
                 <th className={styles.th}>Company</th>
                 <th className={styles.th}>Date</th>
-                <th className={styles.th}>Total</th>
+                <th className={`${styles.th} ${styles.number}`}>Total</th>
                 <th className={styles.th}>Status</th>
                 <th className={styles.th} style={{ textAlign: "right" }}>
                   Actions
@@ -505,10 +506,9 @@ export default function AllQuotations() {
 
                   {/* Total */}
                   <td
-                    className={styles.td}
-                    style={{ fontWeight: 700, color: "#0f1a2e" }}
+                    className={`${styles.td} ${styles.number} ${styles.strong}`}
                   >
-                    ₹ {Number(q.total_amount).toLocaleString("en-IN")}
+                    {formatAmount(q.total_amount)}
                   </td>
 
                   {/* Status */}

@@ -1,0 +1,665 @@
+/* Shared by the admin and sales dashboards. */
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  animation: appear 0.35s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* --- Header --- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 32px 84px;
+  border-radius: 20px;
+  background: var(--brand-gradient);
+  color: #fff;
+}
+
+.heroCurves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.heroTop {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heroTop h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.heroTop p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #c9d3e6;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.heroAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.heroAction:hover {
+  background: #e6c67c;
+}
+
+.heroSecondary {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+.heroSecondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.heroAction:focus-visible {
+  outline-color: #fff !important;
+}
+
+/* --- Figures --- */
+.stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: -48px 24px 20px;
+}
+
+.stat {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(15, 26, 46, 0.08), 0 12px 28px rgba(15, 26, 46, 0.1);
+}
+
+.stat > div:last-child {
+  min-width: 0;
+}
+
+.statIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.navy {
+  background: var(--primary);
+  color: var(--gold);
+}
+
+.green {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.amber {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.statLabel,
+.statNote {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.statValue {
+  display: block;
+  margin: 2px 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+
+.statNote {
+  font-size: 12px;
+}
+
+/* --- Panels --- */
+.columnsWide,
+.columnsEven {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.columnsWide {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.panelHeader p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--hover);
+}
+
+.toggle button,
+.textButton {
+  min-height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(15, 26, 46, 0.16);
+}
+
+.textButton,
+.link {
+  color: var(--primary);
+}
+
+.textButton:hover,
+.link:hover {
+  text-decoration: underline;
+}
+
+.link {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* --- Monthly columns --- */
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  padding: 24px 0 28px 52px;
+  box-sizing: border-box;
+}
+
+.gridlines {
+  position: absolute;
+  inset: 24px 0 28px 52px;
+}
+
+.gridlines div {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #ece8de;
+}
+
+.gridlines div:first-child {
+  border-top-color: var(--border-strong);
+}
+
+.gridlines span {
+  position: absolute;
+  right: 100%;
+  top: -9px;
+  padding-right: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.columns {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px 8px 0 0;
+  outline-offset: -2px;
+}
+
+.column:hover,
+.column:focus-visible {
+  background: rgba(47, 80, 136, 0.07);
+}
+
+.bar {
+  position: relative;
+  width: 55%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+}
+
+.barLabel {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  background: var(--surface); /* Hides the gridline behind the number */
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.monthLabel {
+  position: absolute;
+  top: calc(100% + 8px);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  transform: translateX(-50%);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: #c9d3e6;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip strong {
+  font-size: 15px;
+  color: #fff;
+}
+
+/* Tall bars leave no room above, so the box sits over the plot instead. */
+.tall .tooltip {
+  bottom: auto;
+  top: -8px;
+}
+
+.tooltipLeft {
+  left: 0;
+  transform: none;
+}
+
+.tooltipRight {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* --- Ranked bars --- */
+.ranked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.withInitial li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+}
+
+.initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.withInitial {
+  gap: 26px;
+}
+
+.rankedText {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.rankedName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankedValue {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.track {
+  height: 8px;
+  margin: 6px 0 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand-soft);
+}
+
+.track div {
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand);
+}
+
+.rankedNote,
+.rest,
+.empty {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.rest {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.empty {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* --- Tables --- */
+.tableScroll {
+  margin: 0 -24px -22px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wide {
+  min-width: 560px;
+}
+
+.table th {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table tr > :first-child {
+  padding-left: 24px;
+}
+
+.table tr > :last-child {
+  padding-right: 24px;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover td {
+  background: var(--surface-soft);
+}
+
+.table .number {
+  text-align: right;
+}
+
+.table .nowrap {
+  white-space: nowrap;
+}
+
+.table .strong {
+  font-weight: 600;
+}
+
+.table a.strong {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.table a.strong:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.table .muted {
+  color: var(--text-muted);
+}
+
+.table .tableEmpty {
+  padding: 28px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.APPROVED {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.REJECTED {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.DRAFT {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* --- While loading --- */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.heroLoading {
+  height: 176px;
+  box-sizing: border-box;
+}
+
+.placeholder {
+  min-height: 66px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.panel.placeholder {
+  min-height: 330px;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* --- Smaller screens --- */
+@media (max-width: 1180px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .columnsWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 22px 20px 72px;
+  }
+
+  .heroTop {
+    flex-direction: column;
+  }
+
+  .stats {
+    gap: 10px;
+    margin: -48px 10px 16px;
+  }
+
+  .stat {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .statIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .statValue {
+    font-size: 22px;
+  }
+
+  .panel {
+    padding: 18px 16px;
+  }
+
+  .tableScroll {
+    margin: 0 -16px -18px;
+  }
+
+  .chart {
+    min-height: 240px;
+    padding-left: 46px;
+  }
+
+  .gridlines {
+    left: 46px;
+  }
+
+  /* No room beside the neighbouring bar; the highest month keeps its label. */
+  .column:last-child .barLabel {
+    display: none;
+  }
+
+  /* Every second name, counted back from the current month. */
+  .column:nth-last-child(even) .monthLabel {
+    display: none;
+  }
+}

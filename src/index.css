@@ -1,7 +1,42 @@
 /* src/index.css */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --bg-dark: #0f172a; /* Your main background color */
+  --bg-dark: #0f1a2e; /* Behind the app: loading and login */
+
+  /* Shared look of every screen, navy and gold like the printed
+     documents, on warm ivory. The printed documents (.a4-page and .po-paper) keep their own colours
+     and fonts. */
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --navy: #0f1a2e;
+  --primary: #16294d;
+  --primary-hover: #24407a;
+  --brand: #2f5088; /* Also the chart colour */
+  --brand-ink: #1d3766;
+  --brand-soft: #e9edf5;
+  --brand-gradient: linear-gradient(115deg, #0f1a2e 0%, #14254a 60%, #1b3260 100%);
+  --gold: #d8b25e;
+  --gold-soft: #f8efda;
+  --gold-ink: #6e4f10;
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --surface-soft: #fbfaf6;
+  --hover: #efebe1;
+  --border: #e6e1d5;
+  --border-strong: #cfc8b8;
+  --text: #141c2b;
+  --text-muted: #575f6e;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --success: #05603a;
+  --success-soft: #dcf6e8;
+  --warning: #854a0e;
+  --warning-soft: #fdf0d2;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 2px rgba(15, 26, 46, 0.05), 0 8px 24px rgba(15, 26, 46, 0.04);
+  --shadow-lg: 0 16px 40px rgba(15, 26, 46, 0.2);
+  --focus-ring: 0 0 0 3px rgba(184, 137, 47, 0.24);
 }
 
 html,
@@ -24,4 +59,72 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--bg-dark);
+  font-family: var(--font);
+}
+
+/* This font sets its spaces tight. Pages showing a document are left out,
+   because the PDF is drawn from what is on screen. */
+#root:not(:has(.a4-page, .po-paper)) {
+  word-spacing: 0.06em;
+}
+
+main {
+  background: var(--bg) !important;
+  color: var(--text);
+}
+
+main button:focus-visible,
+main a:focus-visible,
+aside button:focus-visible,
+aside a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+aside button:focus-visible,
+aside a:focus-visible {
+  outline-color: var(--gold);
+}
+
+/* Slim scroll bars */
+main,
+main * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.animate-spin,
+.spin-anim {
+  animation: app-spin 1s linear infinite;
+}
+
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Load error and page problem messages, which carry their own inline colours. */
+main div[role="alert"] {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  color: var(--text) !important;
+  font-family: var(--font) !important;
+}
+
+main div[role="alert"] button {
+  background: var(--primary) !important;
+  border-radius: var(--radius) !important;
+  font-family: var(--font);
+  font-weight: 600 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,93 +1,102 @@
-/* --- Layout --- */
+/* CreateQuotation.module.css — used by the admin and user quotation forms */
+
 .container {
-  width: 100%; /* Changed from fixed width to fluid */
-  max-width: 900px;
-  margin: 20px auto 40px auto; /* Added bottom margin */
-  background-color: #fff;
-  padding: 40px;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  color: #111827;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 32px;
   box-sizing: border-box; /* Ensures padding doesn't break width */
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  color: var(--text);
 }
 
-/* --- Header Section --- */
+/* --- Header --- */
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 30px;
-  border-bottom: 1px solid #e5e7eb;
-  padding-bottom: 20px;
   flex-wrap: wrap; /* Allows wrapping on very small screens */
-  gap: 15px;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
 }
 
 .title {
+  margin: 0;
   font-size: 24px;
-  font-weight: 800;
-  color: #111827;
-  margin: 0 0 5px 0;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
 }
 
-.subtitle {
-  color: #6b7280;
-  font-size: 14px;
-  margin: 0;
+.title + span {
+  font-weight: 500 !important;
 }
 
 .actions {
-  display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.backBtn,
+.saveBtn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap; /* Prevents text wrap */
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
 .backBtn {
-  background: transparent;
-  border: 1px solid #d1d5db;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: #374151;
-  font-weight: 500;
-  transition: all 0.2s;
-  white-space: nowrap; /* Prevents text wrap */
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
 }
 
 .backBtn:hover {
-  background: #f3f4f6;
+  background: var(--hover);
 }
 
 .saveBtn {
-  background: #2563eb;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: white;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: background 0.2s;
-  white-space: nowrap; /* Prevents text wrap */
+  background: var(--primary);
+  border: 1px solid transparent;
+  color: #fff;
 }
 
 .saveBtn:hover {
-  background: #1d4ed8;
+  background: var(--primary-hover);
 }
 
-.saveBtn:disabled {
-  opacity: 0.7;
+/* "Create Revision" has an inline purple; shown as a secondary action. */
+.saveBtn[style*="139, 92, 246"] {
+  background: var(--brand-soft) !important;
+  border-color: #c6d0e2;
+  color: var(--brand-ink) !important;
+}
+
+.saveBtn[style*="139, 92, 246"]:hover {
+  background: #dbe2ef !important;
+}
+
+.saveBtn:disabled,
+.backBtn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-/* --- Form Grid --- */
+/* --- Fields --- */
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr; /* Default: 2 columns */
-  gap: 24px;
-  margin-bottom: 40px;
+  gap: 18px 24px;
+  margin-bottom: 18px;
 }
 
 .fieldGroup {
@@ -96,142 +105,212 @@
 }
 
 .label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 6px;
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.label svg {
+  color: var(--text-muted);
 }
 
 .input,
 .select {
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-  transition: border-color 0.15s;
   width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
   box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.input::placeholder,
+.tableInput::placeholder {
+  color: #64748b;
 }
 
 .input:focus,
 .select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--brand);
+  box-shadow: var(--focus-ring);
 }
 
+.input[readonly],
 .readOnly {
-  background-color: #f3f4f6;
-  color: #6b7280;
+  background-color: var(--surface-soft);
+  font-weight: 600;
   cursor: default;
 }
 
-/* --- Items Table --- */
+/* Company suggestions */
+.input + div {
+  top: calc(100% + 4px) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+}
+
+.input + div > div:hover {
+  background: var(--brand-soft) !important;
+}
+
+/* --- Items --- */
 .tableWrapper {
-  margin-bottom: 20px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  margin-bottom: 12px;
   /* ✅ RESPONSIVE FIX: Allows table to scroll horizontally on small screens */
   overflow-x: auto;
 }
 
 .table {
   width: 100%;
+  min-width: 640px; /* ✅ Ensures table doesn't get squashed */
+  margin-top: 8px;
   border-collapse: collapse;
+  table-layout: fixed;
   font-size: 14px;
-  min-width: 600px; /* ✅ Ensures table doesn't get squashed */
+  font-variant-numeric: tabular-nums;
 }
 
 .table th {
-  background-color: #f9fafb;
-  color: #374151;
-  font-weight: 600;
+  padding: 10px;
+  background: var(--surface-soft);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   text-align: left;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
+/* Descriptions need the most room; the user form sets other widths inline. */
+.table th:nth-child(1) {
+  width: 18% !important;
+}
+.table th:nth-child(2) {
+  width: 36% !important;
+}
+.table th:nth-child(3) {
+  width: 9% !important;
+}
+.table th:nth-child(4) {
+  width: 12% !important;
+}
+.table th:nth-child(5) {
+  width: 8% !important;
+}
+.table th:nth-child(6) {
+  width: 12% !important;
+}
+.table th:nth-child(7) {
+  width: 5% !important;
+}
+
 .table td {
-  padding: 10px 16px;
-  border-bottom: 1px solid #f3f4f6;
-  vertical-align: top;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table td:nth-child(6) {
+  padding-left: 10px;
+  font-weight: 600;
 }
 
 .tableInput {
   width: 100%;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  font-size: 14px;
+  min-height: 38px;
+  padding: 0 8px;
   box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
 }
 
 .tableInput:hover {
-  border-color: #d1d5db;
-  background: #fff;
+  border-color: var(--border-strong);
 }
 
 .tableInput:focus {
   outline: none;
-  border-color: #2563eb;
-  background: #fff;
+  border-color: var(--brand);
+  box-shadow: var(--focus-ring);
 }
 
 .deleteBtn {
-  background: transparent;
-  border: none;
-  color: #ef4444;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
 }
 
 .deleteBtn:hover {
-  background: #fee2e2;
+  background: var(--danger-soft);
 }
 
 .addItemBtn {
-  background: transparent;
-  border: 1px dashed #d1d5db;
-  color: #6b7280;
-  width: 100%;
-  padding: 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
-  margin-bottom: 30px;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 12px 0 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
 .addItemBtn:hover {
-  border-color: #2563eb;
-  color: #2563eb;
-  background: #eff6ff;
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 
-/* --- Footer / Totals --- */
+/* --- Totals --- */
 .footer {
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid #e5e7eb;
-  padding-top: 20px;
+  margin-top: 24px;
 }
 
 .totals {
   width: 100%;
-  max-width: 300px; /* Prevents it from being too wide on mobile */
+  max-width: 340px; /* Prevents it from being too wide on mobile */
+  padding: 16px 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+  font-variant-numeric: tabular-nums;
 }
 
 .totalRow {
@@ -239,52 +318,52 @@
   justify-content: space-between;
   margin-bottom: 10px;
   font-size: 14px;
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
 .grandTotal {
   display: flex;
   justify-content: space-between;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-strong);
   font-size: 18px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text);
 }
 
-/* =========================================
-   ✅ MOBILE RESPONSIVENESS (Max-width 768px)
-   ========================================= */
+/* --- Mobile --- */
 @media (max-width: 768px) {
   .container {
-    padding: 20px; /* Reduce padding on mobile */
-    margin: 10px auto;
-    border-radius: 0; /* Optional: remove radius for full-screen feel */
-    box-shadow: none; /* Optional: cleaner look on mobile */
+    padding: 20px 16px;
   }
 
   .grid {
     grid-template-columns: 1fr; /* Stack columns vertically */
-    gap: 16px;
   }
 
   .header {
     flex-direction: column;
     align-items: stretch;
-    gap: 15px;
   }
 
-  .actions {
-    justify-content: flex-end;
-    width: 100%;
+  /* The admin form has no scrolling wrapper around its table. */
+  .container > .table {
+    display: block;
+    min-width: 0;
+    overflow-x: auto;
   }
 
-  .footer {
-    justify-content: center; /* Center totals on mobile */
+  .container > .table th:nth-child(1),
+  .container > .table th:nth-child(2) {
+    min-width: 130px;
+  }
+
+  .container > .table th {
+    min-width: 64px;
   }
 
   .totals {
-    width: 100%; /* Full width totals on mobile */
+    max-width: none; /* Full width totals on mobile */
   }
 }

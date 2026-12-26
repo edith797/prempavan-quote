@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useNavigate } from "react-router-dom";
 import { Mail, Lock, AlertCircle, Loader2 } from "lucide-react";
+import Curves from "../components/Curves";
 import styles from "./AdminLogin.module.css";
 
 export default function AdminLogin() {
@@ -51,14 +52,11 @@ export default function AdminLogin() {
 
   return (
     <div className={styles.container}>
-      {/* Optional: Background Grid Effect */}
-      <div className={styles.gridBackground}></div>
+      <Curves className={styles.curves} />
 
       <div className={styles.card}>
-        {/* Logo Section with Animation */}
         <div className={styles.header}>
           <div className={styles.logoWrapper}>
-            {/* Ensure your file is named exactly 'company-logo.png' (or .svg/.jpg) in the public folder */}
             <img
               src="/company-logo.png"
               alt="Company Logo"
@@ -71,7 +69,6 @@ export default function AdminLogin() {
             <span className={styles.logoFallback}>PremPavan</span>
           </div>
           <h2 className={styles.title}>PremPavan</h2>
-          <p className={styles.subtitle}></p>
         </div>
 
         {/* Form */}

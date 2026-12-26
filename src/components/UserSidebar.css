@@ -1,31 +1,38 @@
 /* Shared Sidebar Styles */
 
-/* --- 1. Container (Modern Dark Slate) --- */
+/* --- 1. Container --- */
 .sidebar-container {
-  background-color: #0f172a; /* ✨ Modern Deep Slate */
-  color: #e2e8f0;
+  /* Light text on the navy menu */
+  --text: #fff;
+  --text-muted: #b6c1d6;
+  --border: rgba(255, 255, 255, 0.12);
+  --hover: rgba(255, 255, 255, 0.08);
+
+  width: 248px;
+  box-sizing: border-box;
+  background-color: var(--navy);
+  color: var(--text);
   height: 100vh;
   height: 100dvh; /* Dynamic height for mobile */
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #1e293b;
   transition:
-    width 0.3s ease-in-out,
-    transform 0.3s ease-in-out;
+    width 0.2s ease,
+    transform 0.2s ease;
   flex-shrink: 0;
   z-index: 50;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+  font-family: var(--font);
 }
 
 /* --- 2. Header & Logo --- */
 .sidebar-header {
-  height: 80px;
+  height: 76px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between; /* Space between logo and toggle */
-  padding: 0 20px;
-  border-bottom: 1px solid #1e293b;
-  background-color: #0f172a;
+  gap: 8px;
+  padding: 0 16px;
   overflow: hidden;
 }
 
@@ -34,12 +41,15 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  width: 100%;
 }
 
 .sidebar-logo {
-  height: 32px;
-  width: auto;
+  height: 44px;
+  width: 44px;
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fff; /* The logo is partly black */
   object-fit: contain;
 }
 
@@ -47,82 +57,85 @@
   display: flex;
   flex-direction: column;
   white-space: nowrap;
-  opacity: 1;
-  transition: opacity 0.2s;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
-  color: #f59e0b; /* Brand Orange */
-  letter-spacing: 0.5px;
-  line-height: 1;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  line-height: 1.2;
 }
 
 .brand-subtitle {
-  font-size: 10px;
-  color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-size: 12px;
+  color: var(--text-muted);
   margin-top: 2px;
 }
 
 /* --- 3. Toggle Button (Desktop) --- */
 .desktop-toggle {
-  background: #1e293b;
-  border: 1px solid #334155;
-  color: #94a3b8;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   border-radius: 6px;
   cursor: pointer;
   padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition:
+    background 0.15s,
+    color 0.15s;
   flex-shrink: 0;
 }
 .desktop-toggle:hover {
-  background: #334155;
-  color: #fff;
+  background: var(--hover);
+  color: var(--text);
+}
+
+.sidebar-wrapper.closed .sidebar-header {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 96px;
+  padding: 0;
 }
 
 /* --- 4. Navigation Links --- */
 .sidebar-nav {
   flex: 1;
-  padding: 20px 10px;
+  padding: 12px;
   overflow-y: auto;
 }
 
 .sidebar-link {
   display: flex;
   align-items: center;
-  padding: 12px 14px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
   margin-bottom: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   text-decoration: none;
-  color: #94a3b8; /* Muted text */
-  transition: all 0.2s ease;
+  color: var(--text-muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
   white-space: nowrap;
   overflow: hidden;
 }
 
 .sidebar-link:hover {
-  background-color: #1e293b;
-  color: #f8fafc;
+  background-color: var(--hover);
+  color: var(--text);
 }
 
-/* Active State - Glow Effect */
 .sidebar-link.active {
-  background: linear-gradient(
-    90deg,
-    rgba(245, 158, 11, 0.15) 0%,
-    rgba(245, 158, 11, 0.05) 100%
-  );
-  color: #f59e0b;
-  border-left: 3px solid #f59e0b;
-  padding-left: 11px; /* Compensate for border */
+  background: rgba(216, 178, 94, 0.16);
+  color: var(--gold);
+  box-shadow: inset 3px 0 0 var(--gold);
 }
 
 .link-icon {
@@ -134,27 +147,30 @@
 .link-text {
   margin-left: 12px;
   font-size: 14px;
-  font-weight: 500;
-  transition: opacity 0.2s;
+  font-weight: 600;
 }
 
 /* --- 5. Footer (Logout) --- */
 .sidebar-footer {
-  padding: 20px;
-  border-top: 1px solid #1e293b;
+  padding: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .logout-btn {
   width: 100%;
+  min-height: 44px;
   display: flex;
   align-items: center;
   background: transparent;
   border: none;
-  color: #ef4444; /* Red for logout */
+  color: var(--text-muted);
   cursor: pointer;
-  padding: 10px;
-  border-radius: 8px;
-  transition: background 0.2s;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  transition:
+    background 0.15s,
+    color 0.15s;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -162,11 +178,12 @@
 }
 
 .logout-btn:hover {
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: var(--hover);
+  color: #ffb4ab;
 }
 
 .logout-btn span {
-  margin-left: 12px;
+  margin-left: 14px;
 }
 
 /* --- 6. Mobile Responsiveness --- */
@@ -189,15 +206,16 @@
     align-items: center;
     justify-content: center;
     position: fixed;
-    top: 15px;
-    left: 15px;
+    top: 14px;
+    left: 16px;
     z-index: 1000;
-    background-color: #1e293b;
-    border: 1px solid #334155;
-    padding: 8px;
-    border-radius: 8px;
-    color: #f59e0b;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    width: 44px;
+    height: 44px;
+    background-color: var(--primary);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.25);
     cursor: pointer;
   }
 
@@ -206,7 +224,7 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 260px !important; /* Force full width on mobile */
+    width: 272px !important; /* Force full width on mobile */
     transform: translateX(-100%);
     z-index: 1001; /* Above toggle button */
   }
@@ -221,14 +239,12 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    background: rgba(15, 26, 46, 0.55);
     z-index: 1000;
   }
 
-  /* Ensure header logos align well on mobile */
-  .sidebar-header {
-    justify-content: flex-start;
-    padding-left: 20px;
+  /* The user area sets its padding inline, so the menu button would cover it. */
+  .sidebar-container + main {
+    padding: 72px 16px 24px !important;
   }
 }

@@ -11,6 +11,7 @@ import {
   FilePlus, // ✅ Added Revise Icon
 } from "lucide-react";
 import LoadError from "../../components/LoadError";
+import { formatAmount } from "../../lib/dashboardStats";
 import styles from "../admin/AllQuotations.module.css";
 
 export default function MyQuotations() {
@@ -113,7 +114,7 @@ export default function MyQuotations() {
                 <th className={styles.th}>Quote No</th>
                 <th className={styles.th}>Date</th>
                 <th className={styles.th}>Status</th>
-                <th className={styles.th}>Total</th>
+                <th className={`${styles.th} ${styles.number}`}>Total</th>
                 <th className={styles.th} style={{ textAlign: "right" }}>
                   Actions
                 </th>
@@ -193,8 +194,10 @@ export default function MyQuotations() {
                       {q.status || "DRAFT"}
                     </span>
                   </td>
-                  <td className={styles.td}>
-                    ₹ {Number(q.total_amount).toLocaleString("en-IN")}
+                  <td
+                    className={`${styles.td} ${styles.number} ${styles.strong}`}
+                  >
+                    {formatAmount(q.total_amount)}
                   </td>
                   <td className={styles.td} style={{ textAlign: "right" }}>
                     <div
